@@ -1,0 +1,733 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Mi Dieta">
+<title>Mi Dieta - Tracker</title>
+<style>
+* { margin:0; padding:0; box-sizing:border-box; -webkit-box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
+html, body { height:100%; }
+body {
+  font-family:-apple-system, "Helvetica Neue", Helvetica, Arial, sans-serif;
+  background:#FDF6EC;
+  color:#5A3E32;
+  padding:16px;
+  padding-bottom:60px;
+}
+.header {
+  text-align:center;
+  margin-bottom:18px;
+}
+.header h1 {
+  font-size:22px;
+  color:#B5544A;
+  margin-bottom:4px;
+}
+.header .fecha {
+  font-size:13px;
+  color:#9A7A63;
+}
+.card {
+  background:#FFFFFF;
+  border-radius:14px;
+  padding:14px;
+  margin-bottom:14px;
+  box-shadow:0 2px 6px rgba(181,84,74,0.08);
+  -webkit-box-shadow:0 2px 6px rgba(181,84,74,0.08);
+}
+.card h2 {
+  font-size:15px;
+  color:#8B5E4A;
+  margin-bottom:10px;
+}
+.grupo {
+  margin-bottom:14px;
+}
+.grupo:last-child { margin-bottom:0; }
+.grupo-top {
+  display:-webkit-box;
+  display:-webkit-flex;
+  display:flex;
+  -webkit-box-pack:justify;
+  -webkit-justify-content:space-between;
+  justify-content:space-between;
+  font-size:13px;
+  margin-bottom:4px;
+}
+.grupo-nombre { font-weight:600; color:#5A3E32; }
+.grupo-num { color:#9A7A63; }
+.barra-fondo {
+  background:#F3E3D3;
+  border-radius:8px;
+  height:14px;
+  overflow:hidden;
+  width:100%;
+}
+.barra-fill {
+  height:100%;
+  border-radius:8px;
+  -webkit-transition:width 0.3s ease;
+  transition:width 0.3s ease;
+}
+.barra-fill.ok { background:#C9905F; }
+.barra-fill.lleno { background:#7FA65B; }
+.barra-fill.excedido { background:#C0453D; }
+
+.buscador input[type="text"] {
+  width:100%;
+  padding:12px;
+  border:1px solid #EAD4C0;
+  border-radius:10px;
+  font-size:16px;
+  background:#FFFBF6;
+  color:#5A3E32;
+  -webkit-appearance:none;
+  appearance:none;
+}
+.sugerencias {
+  margin-top:6px;
+}
+.sugerencia-item {
+  padding:10px 12px;
+  border-bottom:1px solid #F3E3D3;
+  font-size:14px;
+  color:#5A3E32;
+}
+.sugerencia-item:last-child { border-bottom:none; }
+.sugerencia-item .grp {
+  font-size:11px;
+  color:#C97B5F;
+  float:right;
+}
+.sel-box {
+  margin-top:10px;
+  padding:12px;
+  background:#FBEEE0;
+  border-radius:10px;
+  display:none;
+}
+.sel-box .titulo {
+  font-weight:600;
+  font-size:14px;
+  margin-bottom:6px;
+  color:#8B5E4A;
+}
+.sel-box .unidad {
+  font-size:12px;
+  color:#9A7A63;
+  margin-bottom:8px;
+}
+.sel-box input[type="number"] {
+  width:100%;
+  padding:10px;
+  border:1px solid #EAD4C0;
+  border-radius:8px;
+  font-size:16px;
+  background:#FFFFFF;
+  margin-bottom:8px;
+  -webkit-appearance:none;
+  appearance:none;
+}
+.sel-box .equiv {
+  font-size:13px;
+  color:#B5544A;
+  margin-bottom:10px;
+}
+.btn {
+  display:inline-block;
+  width:100%;
+  padding:12px;
+  background:#C97B5F;
+  color:#FFFFFF;
+  border:none;
+  border-radius:10px;
+  font-size:15px;
+  font-weight:600;
+  text-align:center;
+}
+.btn:active { background:#B5544A; }
+.btn-secundario {
+  background:#F3E3D3;
+  color:#8B5E4A;
+}
+.btn-peligro {
+  background:#FFFFFF;
+  color:#C0453D;
+  border:1px solid #E8B4AE;
+}
+.registro-item {
+  display:-webkit-box;
+  display:-webkit-flex;
+  display:flex;
+  -webkit-box-pack:justify;
+  -webkit-justify-content:space-between;
+  justify-content:space-between;
+  -webkit-box-align:center;
+  -webkit-align-items:center;
+  align-items:center;
+  padding:10px 0;
+  border-bottom:1px solid #F3E3D3;
+  font-size:13px;
+}
+.registro-item:last-child { border-bottom:none; }
+.registro-info .nombre { font-weight:600; color:#5A3E32; }
+.registro-info .detalle { color:#9A7A63; font-size:12px; }
+.registro-borrar {
+  color:#C0453D;
+  font-size:12px;
+  padding:6px 10px;
+  border:1px solid #E8B4AE;
+  border-radius:8px;
+}
+.libres-toggle {
+  font-size:13px;
+  color:#B5544A;
+  text-align:center;
+  padding:6px;
+}
+.libres-contenido { display:none; margin-top:8px; }
+.libres-grupo { margin-bottom:10px; }
+.libres-grupo .lt { font-weight:600; font-size:13px; color:#8B5E4A; margin-bottom:3px; }
+.libres-grupo .li { font-size:12px; color:#7A5C48; line-height:1.5; }
+.vacio { font-size:13px; color:#B39684; text-align:center; padding:10px 0; }
+.footer-space { height:10px; }
+</style>
+</head>
+<body>
+
+<div class="header">
+  <h1>Mi Dieta</h1>
+  <div class="fecha" id="fechaHoy"></div>
+</div>
+
+<div class="card">
+  <h2>Progreso de hoy</h2>
+  <div id="gruposContenedor"></div>
+</div>
+
+<div class="card">
+  <h2>Registrar alimento</h2>
+  <div class="buscador">
+    <input type="text" id="buscarInput" placeholder="Escribe un alimento..." autocomplete="off">
+    <div class="sugerencias" id="sugerenciasBox"></div>
+  </div>
+  <div class="sel-box" id="selBox">
+    <div class="titulo" id="selNombre"></div>
+    <div class="unidad" id="selUnidad"></div>
+    <input type="number" id="selCantidad" step="any" min="0" placeholder="Cantidad consumida">
+    <div class="equiv" id="selEquiv"></div>
+    <button class="btn" onclick="agregarRegistro()">Agregar</button>
+  </div>
+</div>
+
+<div class="card">
+  <h2>Registros de hoy</h2>
+  <div id="registrosContenedor"></div>
+</div>
+
+<div class="card">
+  <button class="btn btn-peligro" onclick="reiniciarManual()">Reiniciar dia</button>
+</div>
+
+<div class="card">
+  <div class="libres-toggle" onclick="toggleLibres()" id="libresToggle">Ver alimentos libres (sin limite)</div>
+  <div class="libres-contenido" id="libresContenido"></div>
+</div>
+
+<div class="footer-space"></div>
+
+<script>
+
+var STORAGE_KEY = 'dietaAppDataV1';
+
+var GRUPOS = [
+  { key:'verdura', label:'Verdura', target:8 },
+  { key:'fruta', label:'Fruta', target:6 },
+  { key:'cereales', label:'Cereales A', target:3 },
+  { key:'proteina', label:'Proteina A,B', target:14 },
+  { key:'grasasA', label:'Grasas A', target:4 },
+  { key:'grasasB', label:'Grasas B', target:4 }
+];
+
+function f(n, g, q, u) {
+  return { n:n, g:g, q:q, u:u };
+}
+
+var FOODS = [
+  // VERDURA
+  f('Cebolla cambray','verdura',3,'piezas'),
+  f('Betabel rallado','verdura',0.25,'taza'),
+  f('Germen de lenteja o soya','verdura',0.25,'taza'),
+  f('Chayote','verdura',0.5,'pieza'),
+  f('Jitomate bola','verdura',0.5,'pieza'),
+  f('Chile poblano','verdura',0.5,'pieza'),
+  f('Pimiento','verdura',0.5,'pieza'),
+  f('Zanahoria','verdura',0.5,'pieza'),
+  f('Alcachofa','verdura',1,'pieza'),
+  f('Calabacita','verdura',1,'pieza'),
+  f('Palmito','verdura',1,'pieza'),
+  f('Portobello','verdura',1,'pieza'),
+  f('Jitomate saladet','verdura',1,'pieza'),
+  f('Col de bruselas','verdura',5,'piezas'),
+  f('Esparragos','verdura',5,'piezas'),
+  f('Jitomate cherry','verdura',5,'piezas'),
+  f('Jitomate deshidratado','verdura',5,'piezas'),
+  f('Tomate verde','verdura',5,'piezas'),
+  f('Zanahoria baby','verdura',5,'piezas'),
+  f('Brocoli','verdura',1,'taza'),
+  f('Coliflor','verdura',1,'taza'),
+  f('Calabaza rallada','verdura',1,'taza'),
+  f('Nopales','verdura',1,'taza'),
+  f('Champinones','verdura',1,'taza'),
+  f('Pure de tomate','verdura',0.5,'taza'),
+  f('Salsas naturales','verdura',0.5,'taza'),
+  f('Pepinillos','verdura',0.5,'taza'),
+  f('Huitlacoche','verdura',0.5,'taza'),
+  f('Ejote','verdura',0.5,'taza'),
+  f('Berenjena','verdura',0.5,'taza'),
+  f('Jicama','verdura',0.5,'taza'),
+  f('Betabel','verdura',0.5,'taza'),
+
+  // FRUTA
+  f('Platano macho','fruta',0.25,'pieza'),
+  f('Mamey','fruta',0.333,'pieza'),
+  f('Kiwi','fruta',1.5,'piezas'),
+  f('Pina','fruta',0.75,'taza'),
+  f('Jugo de fruta natural recien exprimido','fruta',0.5,'taza'),
+  f('Mermelada natural sin azucar','fruta',2,'cucharaditas'),
+  f('Arandanos deshidratados','fruta',10,'piezas'),
+  f('Pasitas','fruta',10,'piezas'),
+  f('Lichi','fruta',12,'piezas'),
+  f('Guayaba pequena','fruta',3,'piezas'),
+  f('Maracuya','fruta',3,'piezas'),
+  f('Lima','fruta',3,'piezas'),
+  f('Ciruela pasa','fruta',3,'piezas'),
+  f('Guanabana','fruta',1,'pieza'),
+  f('Guayaba rosa','fruta',1,'pieza'),
+  f('Pitaya','fruta',1,'pieza'),
+  f('Mango chico','fruta',1,'pieza'),
+  f('Manzana chica','fruta',1,'pieza'),
+  f('Ciruela negra','fruta',0.5,'pieza'),
+  f('Pera','fruta',0.5,'pieza'),
+  f('Toronja','fruta',0.5,'pieza'),
+  f('Mango grande','fruta',0.5,'pieza'),
+  f('Manzana grande','fruta',0.5,'pieza'),
+  f('Platano','fruta',0.5,'pieza'),
+  f('Ciruela amarilla','fruta',2,'piezas'),
+  f('Ciruela roja','fruta',2,'piezas'),
+  f('Durazno','fruta',2,'piezas'),
+  f('Mandarina','fruta',2,'piezas'),
+  f('Naranja','fruta',2,'piezas'),
+  f('Platano dominico','fruta',2,'piezas'),
+  f('Tuna','fruta',2,'piezas'),
+  f('Granada chica','fruta',2,'piezas'),
+  f('Higo','fruta',2,'piezas'),
+  f('Datil','fruta',2,'piezas'),
+  f('Arandano fresco','fruta',1,'taza'),
+  f('Cereza','fruta',1,'taza'),
+  f('Fresa','fruta',1,'taza'),
+  f('Frambuesa','fruta',1,'taza'),
+  f('Sandia','fruta',1,'taza'),
+  f('Melon','fruta',1,'taza'),
+  f('Zarzamora','fruta',1,'taza'),
+  f('Papaya','fruta',1,'taza'),
+  f('Uva','fruta',1,'taza'),
+  f('Agua de coco','fruta',1,'taza'),
+  f('Nieve de garrafa de fruta sin azucar','fruta',1,'taza'),
+
+  // CEREALES A
+  f('Arroz al vapor cocido','cereales',0.25,'taza'),
+  f('Arroz inflado','cereales',0.5,'taza'),
+  f('Quinoa cocida','cereales',0.5,'taza'),
+  f('Quinoa inflada','cereales',0.75,'taza'),
+  f('Amaranto natural','cereales',0.25,'taza'),
+  f('Camote/Yuca/Pure de camote','cereales',0.25,'taza'),
+  f('Palomitas hechas con aire caliente','cereales',3,'tazas'),
+  f('Bagel','cereales',0.333,'pieza'),
+  f('Bolillo sin migajon','cereales',0.333,'pieza'),
+  f('Papa grande','cereales',0.5,'pieza'),
+  f('Pan de hot dog','cereales',0.5,'pieza'),
+  f('Pan hamburguesa','cereales',0.5,'pieza'),
+  f('Pan para sandwich','cereales',1,'pieza'),
+  f('Tortilla de maiz','cereales',1,'pieza'),
+  f('Pan pita','cereales',1,'pieza'),
+  f('Salmas horneadas','cereales',1,'paquete'),
+  f('Slim pop bolsa pequena','cereales',1,'paquete'),
+  f('Elote pequeno','cereales',1,'pieza'),
+  f('Elote o maiz desgranado','cereales',0.5,'taza'),
+  f('Obleas sin azucar (tipo Amarea)','cereales',2,'paquetes'),
+  f('Choco obleas','cereales',2,'paquetes'),
+  f('Salvado','cereales',2,'cucharadas'),
+  f('Harinas','cereales',2,'cucharadas'),
+  f('Mijo','cereales',2,'cucharadas'),
+  f('Tapioca','cereales',2,'cucharadas'),
+  f('Galleta salada','cereales',4,'piezas'),
+  f('Galleta habanera','cereales',4,'piezas'),
+  f('Galleta Maria','cereales',5,'piezas'),
+  f('Papa cambray','cereales',5,'piezas'),
+  f('Barrita de 80 cal o menos','cereales',1,'pieza'),
+  f('Totopos horneados Susalia','cereales',15,'piezas'),
+  f('Avena cruda en hojuelas','cereales',0.5,'taza'),
+  f('Pasta cocida','cereales',0.5,'taza'),
+  f('Tortillas de nopal','cereales',2,'piezas'),
+  f('Tortillas de avena tipo crepa','cereales',2,'piezas'),
+  f('Tortitas de arroz o quinoa inflada','cereales',2,'piezas'),
+  f('Tostadas horneadas o de nopal','cereales',2,'piezas'),
+  f('Papel de arroz','cereales',2,'piezas'),
+
+  // PROTEINA A,B
+  f('Camaron pequeno','proteina',5,'piezas'),
+  f('Clara de huevo','proteina',2,'piezas'),
+  f('Clara liquida de huevo','proteina',0.25,'taza'),
+  f('Atun en agua de lata','proteina',0.333,'lata'),
+  f('Atun en agua de sobre','proteina',0.5,'sobre'),
+  f('Machaca','proteina',1,'cucharada'),
+  f('Queso Feta','proteina',3,'cucharadas'),
+  f('Cottage','proteina',3,'cucharadas'),
+  f('Requeson','proteina',3,'cucharadas'),
+  f('Ricota','proteina',3,'cucharadas'),
+  f('Jamon de pechuga de pavo','proteina',2,'rebanadas'),
+  f('Pollo sin piel (pechuga/milanesa/fajita/molida)','proteina',30,'gr'),
+  f('Medallon de atun','proteina',30,'gr'),
+  f('Salmon','proteina',30,'gr'),
+  f('Pulpo','proteina',30,'gr'),
+  f('Res magra (bistec/filete/cecina/molida/arrachera)','proteina',30,'gr'),
+  f('Cerdo (falda/filete/lomo/pierna/solomillo/chuleta)','proteina',30,'gr'),
+  f('Queso de cabra','proteina',30,'gr'),
+  f('Queso Oaxaca light','proteina',30,'gr'),
+  f('Pavo sin piel','proteina',40,'gr'),
+  f('Barbacoa sin grasa','proteina',40,'gr'),
+  f('Queso panela','proteina',40,'gr'),
+  f('Queso fresco','proteina',40,'gr'),
+  f('Pescado','proteina',40,'gr'),
+  f('Bacalao','proteina',40,'gr'),
+  f('Langosta','proteina',40,'gr'),
+  f('Surimi','proteina',40,'gr'),
+  f('Tofu','proteina',40,'gr'),
+
+  // GRASAS A
+  f('Aceites','grasasA',1,'cucharadita'),
+  f('Ghee','grasasA',1,'cucharadita'),
+  f('Mantequilla','grasasA',1,'cucharadita'),
+  f('Mayonesa','grasasA',1,'cucharadita'),
+  f('Aderezo','grasasA',1,'cucharadita'),
+  f('Aceite en aerosol','grasasA',5,'disparos'),
+  f('Aceituna','grasasA',6,'piezas'),
+  f('Aguacate','grasasA',0.25,'pieza'),
+  f('Guacamole','grasasA',2,'cucharadas'),
+  f('Coco rallado','grasasA',2,'cucharadas'),
+  f('Crema','grasasA',1,'cucharada'),
+  f('Queso crema','grasasA',1,'cucharada'),
+  f('Vinagreta','grasasA',1,'cucharada'),
+  f('Coco fresco','grasasA',12,'gr'),
+  f('Tocino','grasasA',1,'rebanada'),
+
+  // GRASAS B
+  f('Crema de cacahuate/almendras/avellana sin azucar','grasasB',1,'cucharada'),
+  f('Almendra fileteada','grasasB',2,'cucharadas'),
+  f('Mix de semillas','grasasB',2,'cucharadas'),
+  f('Cacao nibs','grasasB',2,'cucharaditas'),
+  f('Semilla de hemp','grasasB',2,'cucharaditas'),
+  f('Ajonjoli','grasasB',4,'cucharaditas'),
+  f('Linaza','grasasB',4,'cucharaditas'),
+  f('Calabaza (semilla)','grasasB',4,'cucharaditas'),
+  f('Girasol (semilla)','grasasB',4,'cucharaditas'),
+  f('Pepitas','grasasB',4,'cucharaditas'),
+  f('Chia','grasasB',7,'cucharadas'),
+  f('Nuez completa','grasasB',3,'piezas'),
+  f('Nuez de la india','grasasB',7,'piezas'),
+  f('Almendras','grasasB',10,'piezas'),
+  f('Avellanas','grasasB',10,'piezas'),
+  f('Cacahuates naturales','grasasB',14,'piezas'),
+  f('Pistache','grasasB',18,'piezas'),
+  f('Mazapan pequeno sin azucar','grasasB',1,'pieza')
+];
+
+var LIBRES = [
+  { titulo:'Verduras libres', items:'Ajo, Cebolla, Poro (1/4 taza), Acelga, Alfalfa, Arugula, Berro, Col, Espinaca, Kale, Apio, Lechuga, Verdolaga, Flor de calabaza, Pepino, Jengibre, Chile pequeno, Limon, Hierbas y Especias' },
+  { titulo:'Liquidos', items:'Agua natural, Agua mineral, Suero sin azucar, Infusiones, Tisanas, Cafe negro, Tes varios' },
+  { titulo:'Sazonadores', items:'Sal, Limon, Vinagres, Mostaza, Alcaparras, Salsas negras (Inglesa, Maggie, Soya, Tamari), Consomes sin grasa, Salsas picantes (Tabasco, Valentina, Cholula, Sriracha, etc.), Hierbas y especias' },
+  { titulo:'Otros', items:'Stevia, Monk fruit, Jamaica, Cocoa en polvo sin azucar, Chicles sin azucar, Gelatina de agua sin azucar' }
+];
+
+var estado = { fecha:'', registros:[] };
+var alimentoSeleccionado = null;
+
+function hoyString() {
+  var d = new Date();
+  var y = d.getFullYear();
+  var m = d.getMonth() + 1;
+  var day = d.getDate();
+  if (m < 10) { m = '0' + m; }
+  if (day < 10) { day = '0' + day; }
+  return y + '-' + m + '-' + day;
+}
+
+function cargarEstado() {
+  var raw = null;
+  try {
+    raw = localStorage.getItem(STORAGE_KEY);
+  } catch (e) {
+    raw = null;
+  }
+  var datos = null;
+  if (raw) {
+    try {
+      datos = JSON.parse(raw);
+    } catch (e2) {
+      datos = null;
+    }
+  }
+  var hoy = hoyString();
+  if (datos && datos.fecha === hoy && datos.registros) {
+    estado.fecha = datos.fecha;
+    estado.registros = datos.registros;
+  } else {
+    estado.fecha = hoy;
+    estado.registros = [];
+    guardarEstado();
+  }
+}
+
+function guardarEstado() {
+  try {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(estado));
+  } catch (e) {
+    // almacenamiento no disponible, continuar sin guardar
+  }
+}
+
+function fechaLegible() {
+  var meses = ['enero','febrero','marzo','abril','mayo','junio','julio','agosto','septiembre','octubre','noviembre','diciembre'];
+  var partes = estado.fecha.split('-');
+  var y = partes[0];
+  var m = parseInt(partes[1], 10) - 1;
+  var d = parseInt(partes[2], 10);
+  return d + ' de ' + meses[m] + ' de ' + y;
+}
+
+function sumaGrupo(key) {
+  var total = 0;
+  var i;
+  for (i = 0; i < estado.registros.length; i++) {
+    if (estado.registros[i].g === key) {
+      total = total + estado.registros[i].porciones;
+    }
+  }
+  return total;
+}
+
+function renderGrupos() {
+  var cont = document.getElementById('gruposContenedor');
+  var html = '';
+  var i;
+  for (i = 0; i < GRUPOS.length; i++) {
+    var grp = GRUPOS[i];
+    var total = sumaGrupo(grp.key);
+    var pct = (total / grp.target) * 100;
+    if (pct > 100) { pct = 100; }
+    if (pct < 0) { pct = 0; }
+    var claseBarra = 'ok';
+    if (total > grp.target) {
+      claseBarra = 'excedido';
+    } else if (total >= grp.target && grp.target > 0) {
+      claseBarra = 'lleno';
+    }
+    var totalTxt = Math.round(total * 100) / 100;
+    html += '<div class="grupo">';
+    html += '<div class="grupo-top"><span class="grupo-nombre">' + grp.label + '</span><span class="grupo-num">' + totalTxt + ' / ' + grp.target + '</span></div>';
+    html += '<div class="barra-fondo"><div class="barra-fill ' + claseBarra + '" style="width:' + pct + '%;"></div></div>';
+    html += '</div>';
+  }
+  cont.innerHTML = html;
+}
+
+function normalizar(txt) {
+  var s = txt.toLowerCase();
+  s = s.replace(/á/g,'a').replace(/é/g,'e').replace(/í/g,'i').replace(/ó/g,'o').replace(/ú/g,'u');
+  return s;
+}
+
+function buscarAlimentos(q) {
+  var qn = normalizar(q);
+  var resultados = [];
+  var i;
+  for (i = 0; i < FOODS.length; i++) {
+    var nombreN = normalizar(FOODS[i].n);
+    if (nombreN.indexOf(qn) !== -1) {
+      resultados.push(FOODS[i]);
+      if (resultados.length >= 8) { break; }
+    }
+  }
+  return resultados;
+}
+
+function nombreGrupo(key) {
+  var i;
+  for (i = 0; i < GRUPOS.length; i++) {
+    if (GRUPOS[i].key === key) { return GRUPOS[i].label; }
+  }
+  return key;
+}
+
+function renderSugerencias(lista) {
+  var box = document.getElementById('sugerenciasBox');
+  if (lista.length === 0) {
+    box.innerHTML = '';
+    return;
+  }
+  var html = '';
+  var i;
+  for (i = 0; i < lista.length; i++) {
+    html += '<div class="sugerencia-item" onclick="seleccionarAlimento(' + i + ')" data-idx="' + i + '">';
+    html += lista[i].n + '<span class="grp">' + nombreGrupo(lista[i].g) + '</span>';
+    html += '</div>';
+  }
+  box.innerHTML = html;
+  window.ultimaBusqueda = lista;
+}
+
+function seleccionarAlimento(idx) {
+  alimentoSeleccionado = window.ultimaBusqueda[idx];
+  document.getElementById('sugerenciasBox').innerHTML = '';
+  document.getElementById('buscarInput').value = alimentoSeleccionado.n;
+  document.getElementById('selNombre').innerHTML = alimentoSeleccionado.n;
+  document.getElementById('selUnidad').innerHTML = '1 racion = ' + alimentoSeleccionado.q + ' ' + alimentoSeleccionado.u + ' (' + nombreGrupo(alimentoSeleccionado.g) + ')';
+  document.getElementById('selCantidad').value = alimentoSeleccionado.q;
+  document.getElementById('selBox').style.display = 'block';
+  actualizarEquivalencia();
+}
+
+function actualizarEquivalencia() {
+  if (!alimentoSeleccionado) { return; }
+  var cant = parseFloat(document.getElementById('selCantidad').value);
+  if (isNaN(cant) || cant < 0) {
+    document.getElementById('selEquiv').innerHTML = '';
+    return;
+  }
+  var porciones = cant / alimentoSeleccionado.q;
+  porciones = Math.round(porciones * 100) / 100;
+  document.getElementById('selEquiv').innerHTML = 'Equivale a ' + porciones + ' porcion(es) de ' + nombreGrupo(alimentoSeleccionado.g);
+}
+
+function agregarRegistro() {
+  if (!alimentoSeleccionado) { return; }
+  var cant = parseFloat(document.getElementById('selCantidad').value);
+  if (isNaN(cant) || cant <= 0) {
+    alert('Ingresa una cantidad valida.');
+    return;
+  }
+  var porciones = cant / alimentoSeleccionado.q;
+  porciones = Math.round(porciones * 100) / 100;
+  var registro = {
+    id: Date.now() + '_' + Math.floor(Math.random() * 1000),
+    n: alimentoSeleccionado.n,
+    g: alimentoSeleccionado.g,
+    cantidad: cant,
+    unidad: alimentoSeleccionado.u,
+    porciones: porciones
+  };
+  estado.registros.push(registro);
+  guardarEstado();
+  renderGrupos();
+  renderRegistros();
+  document.getElementById('selBox').style.display = 'none';
+  document.getElementById('buscarInput').value = '';
+  alimentoSeleccionado = null;
+}
+
+function borrarRegistro(id) {
+  var nuevos = [];
+  var i;
+  for (i = 0; i < estado.registros.length; i++) {
+    if (estado.registros[i].id !== id) {
+      nuevos.push(estado.registros[i]);
+    }
+  }
+  estado.registros = nuevos;
+  guardarEstado();
+  renderGrupos();
+  renderRegistros();
+}
+
+function renderRegistros() {
+  var cont = document.getElementById('registrosContenedor');
+  if (estado.registros.length === 0) {
+    cont.innerHTML = '<div class="vacio">Aun no has registrado nada hoy.</div>';
+    return;
+  }
+  var html = '';
+  var i;
+  for (i = estado.registros.length - 1; i >= 0; i--) {
+    var r = estado.registros[i];
+    html += '<div class="registro-item">';
+    html += '<div class="registro-info"><div class="nombre">' + r.n + '</div>';
+    html += '<div class="detalle">' + r.cantidad + ' ' + r.unidad + ' - ' + r.porciones + ' porcion(es) - ' + nombreGrupo(r.g) + '</div></div>';
+    html += '<div class="registro-borrar" onclick="borrarRegistro(\'' + r.id + '\')">Borrar</div>';
+    html += '</div>';
+  }
+  cont.innerHTML = html;
+}
+
+function reiniciarManual() {
+  var ok = confirm('Esto borrara todos los registros de hoy. Continuar?');
+  if (!ok) { return; }
+  estado.registros = [];
+  guardarEstado();
+  renderGrupos();
+  renderRegistros();
+}
+
+function toggleLibres() {
+  var box = document.getElementById('libresContenido');
+  if (box.style.display === 'block') {
+    box.style.display = 'none';
+    document.getElementById('libresToggle').innerHTML = 'Ver alimentos libres (sin limite)';
+  } else {
+    box.style.display = 'block';
+    document.getElementById('libresToggle').innerHTML = 'Ocultar alimentos libres';
+  }
+}
+
+function renderLibres() {
+  var cont = document.getElementById('libresContenido');
+  var html = '';
+  var i;
+  for (i = 0; i < LIBRES.length; i++) {
+    html += '<div class="libres-grupo"><div class="lt">' + LIBRES[i].titulo + '</div>';
+    html += '<div class="li">' + LIBRES[i].items + '</div></div>';
+  }
+  cont.innerHTML = html;
+}
+
+function init() {
+  cargarEstado();
+  document.getElementById('fechaHoy').innerHTML = fechaLegible();
+  renderGrupos();
+  renderRegistros();
+  renderLibres();
+
+  var input = document.getElementById('buscarInput');
+  input.addEventListener('keyup', function () {
+    var val = input.value;
+    if (val.length < 2) {
+      document.getElementById('sugerenciasBox').innerHTML = '';
+      return;
+    }
+    var resultados = buscarAlimentos(val);
+    renderSugerencias(resultados);
+  });
+
+  var cantidadInput = document.getElementById('selCantidad');
+  cantidadInput.addEventListener('keyup', actualizarEquivalencia);
+  cantidadInput.addEventListener('change', actualizarEquivalencia);
+}
+
+document.addEventListener('DOMContentLoaded', init);
+
+</script>
+</body>
+</html>
